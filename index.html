@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Command Center — Hub Web App di Nico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #192236;
+      --border: #26334d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --rose: #fb7185;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 70px;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.08), transparent 35%);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #090d16;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand h1 { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      transition: all 0.18s ease;
+    }
+
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); background: #202c44; }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #090d16;
+      border: none;
+      font-weight: 700;
+    }
+    button.primary:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    button.danger {
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+    button.danger:hover { background: var(--rose); color: #fff; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 20px 0; }
+
+    /* TOOLBAR RICERCA & FILTRI */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 250px;
+      max-width: 420px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding-left: 38px;
+      background: var(--surface);
+    }
+
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      opacity: 0.75;
+    }
+
+    .cat-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .cat-pill.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* SEZIONI */
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title span.count {
+      background: var(--surface-2);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    /* CARD WEB APP */
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .app-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .card-tools { display: flex; gap: 6px; }
+
+    .icon-btn {
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border); }
+    .icon-btn.fav.active { color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+
+    .app-info h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .app-cat-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .app-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .app-card-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .launch-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: all 0.18s ease;
+    }
+
+    .launch-btn:hover {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #090d16;
+      border-color: transparent;
+    }
+
+    .copy-link-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.85rem;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 { font-size: 1.2rem; font-weight: 800; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .sync-badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--green);
+      color: #090d16;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div>
+        <h1>Command Center</h1>
+        <span>Centro di Comando Web App • botaniqa2025</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="sync-badge" id="syncStatus">💾 Locale</span>
+      <button onclick="openSettingsModal()">⚙️ Sync & Backup</button>
+      <button class="primary" onclick="openAppModal()">+ Aggiungi Web App</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Cerca web app per nome o descrizione..." oninput="renderAll()" />
+    </div>
+    <div class="cat-filters" id="catFilters"></div>
+  </div>
+
+  <!-- SEZIONE PREFERITI -->
+  <div id="favSection">
+    <div class="section-title">⭐ Accesso Rapido / Preferiti <span class="count" id="favCount">0</span></div>
+    <div class="apps-grid" id="favGrid"></div>
+  </div>
+
+  <!-- TUTTE LE WEB APP -->
+  <div class="section-title">🚀 Tutte le Web App <span class="count" id="allCount">0</span></div>
+  <div class="apps-grid" id="allGrid"></div>
+</main>
+
+<!-- MODAL AGGIUNGI / MODIFICA APP -->
+<div class="modal-backdrop" id="appModal">
+  <div class="modal">
+    <h2 id="modalTitle">Nuova Web App</h2>
+    <input type="hidden" id="editId" />
+    <div class="form-group">
+      <label>Nome Web App *</label>
+      <input type="text" id="appName" placeholder="Es. Turni Navetta" />
+    </div>
+    <div class="form-group">
+      <label>Link URL Completo *</label>
+      <input type="url" id="appUrl" placeholder="https://botaniqa2025.github.io/..." />
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="appCategory">
+          <option value="Market Troiano">🛒 Market Troiano</option>
+          <option value="Manfredonia Calcio">⚽ Manfredonia Calcio</option>
+          <option value="Comunicazione & Lavoro">💼 Comunicazione & Lavoro</option>
+          <option value="Personale & Utility">⚡ Personale & Utility</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Icona (Emoji)</label>
+        <input type="text" id="appIcon" value="🚀" maxlength="4" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Colore Sfondo Icona</label>
+      <input type="color" id="appColor" value="#1e3a8a" style="height:40px; padding:3px;" />
+    </div>
+    <div class="form-group">
+      <label>Descrizione breve</label>
+      <textarea id="appDesc" rows="2" placeholder="A cosa serve questa web app..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeAppModal()">Annulla</button>
+      <button class="primary" onclick="saveApp()">Salva Web App</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SYNC FIREBASE & BACKUP -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2>⚙️ Sincronizzazione Cloud & Backup</h2>
+    <p style="font-size:0.84rem; color:var(--muted);">
+      Incolla l'URL del tuo <strong>Firebase Realtime Database</strong> (es. <code>https://tuoprogetto-default-rtdb.europe-west1.firebasedatabase.app</code>) per sincronizzare automaticamente le web app tra PC fisso, MacBook e S25 Ultra.
+    </p>
+    <div class="form-group">
+      <label>URL Firebase Realtime Database (opzionale)</label>
+      <input type="url" id="firebaseUrlInput" placeholder="https://....firebasedatabase.app" />
+    </div>
+    <button class="primary" onclick="saveFirebaseConfig()">💾 Salva e Sincronizza Ora</button>
+
+    <hr style="border:0; border-top:1px solid var(--border); margin:6px 0;">
+
+    <p style="font-size:0.84rem; color:var(--muted);">Backup manuale su file JSON:</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button onclick="exportBackup()" style="flex:1;">⬇️ Esporta JSON</button>
+      <label style="flex:1; text-align:center; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 14px; cursor:pointer; font-weight:600; font-size:0.86rem;">
+        ⬆️ Importa JSON
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button onclick="resetToDefault()" class="danger" style="margin-right:auto;">Ripristina 9 App Base</button>
+      <button onclick="closeSettingsModal()">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Operazione completata!</div>
+
+<script>
+  const STORAGE_KEY = "nico_command_center_apps_v1";
+  const FIREBASE_KEY = "nico_command_center_fb_url";
+
+  // LE 9 WEB APP DI NICO PRE-CARICATE
+  const DEFAULT_APPS = [
+    {
+      id: "app-1",
+      name: "Almanacco 365",
+      url: "https://botaniqa2025.github.io/almanacco-giornaliero/",
+      category: "Personale & Utility",
+      icon: "📅",
+      color: "#0284c7",
+      desc: "Briefing quotidiano con meteo 3 giorni, santo, luna, eventi storici, nati/morti e notizie.",
+      favorite: true
+    },
+    {
+      id: "app-2",
+      name: "Ufficio Comunicazione",
+      url: "https://botaniqa2025.github.io/ufficio-comunicazione/",
+      category: "Comunicazione & Lavoro",
+      icon: "✍️",
+      color: "#7c3aed",
+      desc: "Generatore automatico di copy social multi-cliente su misura con stile ed emoji personali.",
+      favorite: true
+    },
+    {
+      id: "app-3",
+      name: "Manfredonia Live",
+      url: "https://botaniqa2025.github.io/manfredonia-live/",
+      category: "Manfredonia Calcio",
+      icon: "⚽",
+      color: "#0369a1",
+      desc: "Cronaca live partite in casa con timer, formazioni Excel, under, statistiche e comunicato stampa.",
+      favorite: true
+    },
+    {
+      id: "app-4",
+      name: "Manfredonia Live Trasferta",
+      url: "https://botaniqa2025.github.io/manfredonia-live-trasferta/",
+      category: "Manfredonia Calcio",
+      icon: "🚌",
+      color: "#1d4ed8",
+      desc: "Versione rapida ottimizzata per la diretta testuale e gli aggiornamenti dalle trasferte.",
+      favorite: false
+    },
+    {
+      id: "app-5",
+      name: "Market Troiano — Spesa & Banco",
+      url: "https://botaniqa2025.github.io/market-troiano-spesa/",
+      category: "Market Troiano",
+      icon: "🥖",
+      color: "#d97706",
+      desc: "App Ordina e Ritira / Banco Express per panini su misura, salumi a peso e ordini WhatsApp.",
+      favorite: true
+    },
+    {
+      id: "app-6",
+      name: "Prezzi Market (PrezzoFacile)",
+      url: "https://botaniqa2025.github.io/prezzi-market/",
+      category: "Market Troiano",
+      icon: "🏷️",
+      color: "#059669",
+      desc: "Scansione OCR fatture fornitori e calcolo automatico ricarico prezzi al dettaglio.",
+      favorite: false
+    },
+    {
+      id: "app-7",
+      name: "Scadenze Market (ScadenzeZero)",
+      url: "https://botaniqa2025.github.io/scadenze-market/",
+      category: "Market Troiano",
+      icon: "⏳",
+      color: "#dc2626",
+      desc: "Monitoraggio scadenze prodotti a scaffale e banco con inserimento vocale rapido.",
+      favorite: false
+    },
+    {
+      id: "app-8",
+      name: "DeskClock Pro",
+      url: "https://botaniqa2025.github.io/desk-clock/",
+      category: "Personale & Utility",
+      icon: "🕰️",
+      color: "#334155",
+      desc: "Orologio salvaschermo full-screen con 13 stili, meteo Manfredonia, audio ambient e timer turni.",
+      favorite: false
+    },
+    {
+      id: "app-9",
+      name: "BetStats",
+      url: "https://botaniqa2025.github.io/betstats/",
+      category: "Personale & Utility",
+      icon: "📊",
+      color: "#15803d",
+      desc: "Analizzatore statistico partite pre-match e live con filtri No Bet e lettura dati.",
+      favorite: false
+    }
+  ];
+
+  let apps = [];
+  let selectedCategory = "Tutte";
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  function getFirebaseUrl() {
+    return (localStorage.getItem(FIREBASE_KEY) || "").trim().replace(/\/$/, "");
+  }
+
+  async function init() {
+    const local = localStorage.getItem(STORAGE_KEY);
+    apps = local ? JSON.parse(local) : [...DEFAULT_APPS];
+    if (!local) localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+
+    renderCategoryFilters();
+    renderAll();
+
+    const fbUrl = getFirebaseUrl();
+    if (fbUrl) {
+      document.getElementById("syncStatus").textContent = "☁️ Sync Cloud Attivo";
+      try {
+        const res = await fetch(`${fbUrl}/command_center_apps.json`);
+        if (res.ok) {
+          const cloudData = await res.json();
+          if (Array.isArray(cloudData) && cloudData.length > 0) {
+            apps = cloudData;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+            renderCategoryFilters();
+            renderAll();
+          } else {
+            await pushToFirebase();
+          }
+        }
+      } catch (e) {
+        document.getElementById("syncStatus").textContent = "⚠️ Cloud Offline (Locale)";
+      }
+    }
+  }
+
+  async function persistApps() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+    renderCategoryFilters();
+    renderAll();
+    await pushToFirebase();
+  }
+
+  async function pushToFirebase() {
+    const fbUrl = getFirebaseUrl();
+    if (!fbUrl) return;
+    try {
+      await fetch(`${fbUrl}/command_center_apps.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(apps)
+      });
+      document.getElementById("syncStatus").textContent = "☁️ Sincronizzato";
+    } catch (e) {
+      document.getElementById("syncStatus").textContent = "⚠️ Errore Sync";
+    }
+  }
+
+  function renderCategoryFilters() {
+    const cats = ["Tutte", ...new Set(apps.map(a => a.category))];
+    const container = document.getElementById("catFilters");
+    container.innerHTML = cats.map(c => `
+      <button class="cat-pill ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>
+    `).join("");
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    renderCategoryFilters();
+    renderAll();
+  }
+
+  function renderAll() {
+    const query = document.getElementById("searchInput").value.toLowerCase().trim();
+
+    const filtered = apps.filter(app => {
+      const matchesCat = selectedCategory === "Tutte" || app.category === selectedCategory;
+      const matchesQuery = !query ||
+        app.name.toLowerCase().includes(query) ||
+        (app.desc || "").toLowerCase().includes(query) ||
+        app.category.toLowerCase().includes(query);
+      return matchesCat && matchesQuery;
+    });
+
+    const favorites = filtered.filter(a => a.favorite);
+    const favSection = document.getElementById("favSection");
+    if (favorites.length > 0 && selectedCategory === "Tutte" && !query) {
+      favSection.style.display = "block";
+      document.getElementById("favCount").textContent = favorites.length;
+      document.getElementById("favGrid").innerHTML = favorites.map(createCardHTML).join("");
+    } else {
+      favSection.style.display = "none";
+    }
+
+    document.getElementById("allCount").textContent = filtered.length;
+    document.getElementById("allGrid").innerHTML = filtered.length
+      ? filtered.map(createCardHTML).join("")
+      : `<p style="color:var(--muted);">Nessuna web app trovata con questi filtri.</p>`;
+  }
+
+  function createCardHTML(app) {
+    return `
+      <div class="app-card">
+        <div>
+          <div class="app-card-top">
+            <div class="app-icon" style="background:${app.color || '#1e293b'};">${app.icon || '🚀'}</div>
+            <div class="card-tools">
+              <button class="icon-btn fav ${app.favorite ? 'active' : ''}" title="Preferito" onclick="toggleFavorite('${app.id}')">★</button>
+              <button class="icon-btn" title="Modifica" onclick="openAppModal('${app.id}')">✏️</button>
+              <button class="icon-btn" title="Elimina" onclick="deleteApp('${app.id}')">🗑️</button>
+            </div>
+          </div>
+          <div class="app-info" style="margin-top:14px;">
+            <span class="app-cat-tag">${app.category}</span>
+            <h3>${app.name}</h3>
+            <p class="app-desc">${app.desc || ''}</p>
+          </div>
+        </div>
+        <div class="app-card-footer">
+          <a class="launch-btn" href="${app.url}" target="_blank" rel="noopener">Apri Web App ↗</a>
+          <button class="copy-link-btn" title="Copia Link" onclick="copyUrl('${app.url}')">📋</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function copyUrl(url) {
+    navigator.clipboard.writeText(url);
+    showToast("Link copiato negli appunti!");
+  }
+
+  async function toggleFavorite(id) {
+    const idx = apps.findIndex(a => a.id === id);
+    if (idx === -1) return;
+    apps[idx].favorite = !apps[idx].favorite;
+    await persistApps();
+  }
+
+  async function deleteApp(id) {
+    const app = apps.find(a => a.id === id);
+    if (!app || !confirm(`Vuoi rimuovere "${app.name}" dal Centro di Comando?`)) return;
+    apps = apps.filter(a => a.id !== id);
+    await persistApps();
+    showToast("Web app rimossa.");
+  }
+
+  function openAppModal(id = null) {
+    const modal = document.getElementById("appModal");
+    if (id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      document.getElementById("modalTitle").textContent = "Modifica Web App";
+      document.getElementById("editId").value = app.id;
+      document.getElementById("appName").value = app.name;
+      document.getElementById("appUrl").value = app.url;
+      document.getElementById("appCategory").value = app.category;
+      document.getElementById("appIcon").value = app.icon || "🚀";
+      document.getElementById("appColor").value = app.color || "#1e3a8a";
+      document.getElementById("appDesc").value = app.desc || "";
+    } else {
+      document.getElementById("modalTitle").textContent = "Aggiungi Nuova Web App";
+      document.getElementById("editId").value = "";
+      document.getElementById("appName").value = "";
+      document.getElementById("appUrl").value = "https://botaniqa2025.github.io/";
+      document.getElementById("appCategory").value = "Personale & Utility";
+      document.getElementById("appIcon").value = "🚀";
+      document.getElementById("appColor").value = "#0284c7";
+      document.getElementById("appDesc").value = "";
+    }
+    modal.classList.add("open");
+  }
+
+  function closeAppModal() {
+    document.getElementById("appModal").classList.remove("open");
+  }
+
+  async function saveApp() {
+    const editId = document.getElementById("editId").value;
+    const name = document.getElementById("appName").value.trim();
+    const url = document.getElementById("appUrl").value.trim();
+    const category = document.getElementById("appCategory").value;
+    const icon = document.getElementById("appIcon").value.trim() || "🚀";
+    const color = document.getElementById("appColor").value;
+    const desc = document.getElementById("appDesc").value.trim();
+
+    if (!name || !url) {
+      alert("Inserisci almeno il nome e il link URL della web app.");
+      return;
+    }
+
+    if (editId) {
+      const idx = apps.findIndex(a => a.id === editId);
+      if (idx !== -1) {
+        apps[idx] = { ...apps[idx], name, url, category, icon, color, desc };
+      }
+      showToast("Web app aggiornata!");
+    } else {
+      apps.push({
+        id: "app-" + Date.now(),
+        name,
+        url,
+        category,
+        icon,
+        color,
+        desc,
+        favorite: false
+      });
+      showToast("Nuova web app aggiunta!");
+    }
+
+    closeAppModal();
+    await persistApps();
+  }
+
+  // SETTINGS & BACKUP
+  function openSettingsModal() {
+    document.getElementById("firebaseUrlInput").value = getFirebaseUrl();
+    document.getElementById("settingsModal").classList.add("open");
+  }
+
+  function closeSettingsModal() {
+    document.getElementById("settingsModal").classList.remove("open");
+  }
+
+  async function saveFirebaseConfig() {
+    const url = document.getElementById("firebaseUrlInput").value.trim().replace(/\/$/, "");
+    if (url) {
+      localStorage.setItem(FIREBASE_KEY, url);
+      await pushToFirebase();
+      showToast("URL Firebase salvato e sincronizzato!");
+    } else {
+      localStorage.removeItem(FIREBASE_KEY);
+      document.getElementById("syncStatus").textContent = "💾 Locale";
+      showToast("Modalità solo locale attiva.");
+    }
+    closeSettingsModal();
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(apps, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "command-center-backup.json";
+    a.click();
+    showToast("Backup scaricato!");
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (Array.isArray(parsed)) {
+          apps = parsed;
+          await persistApps();
+          closeSettingsModal();
+          showToast("Backup ripristinato con successo!");
+        }
+      } catch (err) {
+        alert("File JSON non valido.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function resetToDefault() {
+    if (!confirm("Vuoi ripristinare le 9 web app iniziali?")) return;
+    apps = [...DEFAULT_APPS];
+    await persistApps();
+    closeSettingsModal();
+    showToast("Elenco iniziale ripristinato.");
+  }
+
+  init();
+</script>
+</body>
+</html>
